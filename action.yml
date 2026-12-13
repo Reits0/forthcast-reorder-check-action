@@ -1,0 +1,35 @@
+name: 'Forthcast Shopify Reorder Point Checker'
+description: 'Check inventory CSVs for stockout risk, days of cover, reorder points, and draft order quantities in GitHub Actions.'
+author: 'Forthcast'
+branding:
+  icon: 'bar-chart-2'
+  color: 'green'
+inputs:
+  csv-path:
+    description: 'Path to inventory CSV (columns: sku,on_hand,daily_sales,lead_time_days,safety_days,moq)'
+    required: true
+  fail-on-stockout-risk:
+    description: 'Exit non-zero if any SKU is at or below its reorder point (true/false)'
+    required: false
+    default: 'false'
+  default-safety-days:
+    description: 'Fallback safety stock days when safety_days column is blank'
+    required: false
+    default: '7'
+outputs:
+  at-risk-count:
+    description: 'Number of SKUs at or below their reorder point'
+    value: ${{ steps.check.outputs.at_risk_count }}
+  total-reorder-units:
+    description: 'Total recommended reorder units across at-risk SKUs'
+    value: ${{ steps.check.outputs.total_reorder_units }}
+runs:
+  using: 'composite'
+  steps:
+    - id: check
+      shell: bash
+      run: python3 "${{ github.action_path }}/check_reorder.py"
+      env:
+        INPUT_CSV_PATH: ${{ inputs.csv-path }}
+        INPUT_FAIL_ON_RISK: ${{ inputs.fail-on-stockout-risk }}
+        INPUT_DEFAULT_SAFETY_DAYS: ${{ inputs.default-safety-days }}
