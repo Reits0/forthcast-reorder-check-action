@@ -1,0 +1,5 @@
+site_name: Forthcast Reorder Check Action
+site_url: https://www.forthcast.io
+site_description: GitHub Action to check Shopify SKU inventory levels against reorder points and safety stock thresholds.
+nav:
+  - Home: index.md
